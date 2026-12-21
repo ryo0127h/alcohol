@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>おさけ診断｜お酒の好みがわかる16タイプ診断</title>
+  <meta name="description" content="身近な食べ物や飲み物の好みに答えるだけで、あなたのお酒の好みを16タイプで言語化。お店でそのまま使える「注文の一言」つき。">
+  <meta name="theme-color" content="#1b1a2e">
+
+  <!-- OGP（公開時に content を埋める。og:image は今回は未作成） -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="おさけ診断">
+  <meta property="og:title" content="おさけ診断｜お酒の好みがわかる16タイプ診断">
+  <meta property="og:description" content="身近な好みに答えるだけで、お酒の好みを16タイプで言語化。お店で使える「注文の一言」つき。">
+  <meta property="og:url" content="">
+  <meta property="og:image" content="">
+  <meta property="og:locale" content="ja_JP">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="おさけ診断｜お酒の好みがわかる16タイプ診断">
+  <meta name="twitter:description" content="身近な好みに答えるだけで、お酒の好みを16タイプで言語化。">
+  <meta name="twitter:image" content="">
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231b1a2e'/%3E%3Cpath d='M18 14h28l-4 22a10 10 0 0 1-20 0z' fill='%23f0b45a'/%3E%3Crect x='30' y='40' width='4' height='12' fill='%23f0b45a'/%3E%3Crect x='22' y='50' width='20' height='4' rx='2' fill='%23f0b45a'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#app">本文へスキップ</a>
+  <header class="site-header">
+    <a class="logo" href="./" aria-label="おさけ診断 トップへ">
+      <svg class="logo-mark" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M5 4h14l-5.5 8v6H16v2H8v-2h2.5v-6z" fill="currentColor"/></svg>おさけ診断
+    </a>
+    <span class="badge-pilot">試作版</span>
+  </header>
+
+  <main id="app" tabindex="-1" aria-live="polite">
+    <noscript>
+      <p class="noscript">この診断を使うには JavaScript を有効にしてください。</p>
+    </noscript>
+  </main>
+
+  <footer class="site-footer">
+    <ul class="notice">
+      <li>20歳未満の飲酒は法律で禁止されています。</li>
+      <li>飲酒運転は絶対にやめましょう。</li>
+      <li>お酒は適量を。</li>
+    </ul>
+    <p class="copyright">© おさけ診断</p>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/logic.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

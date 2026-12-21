@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>画面の通しテスト</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <!--
+    本番と同じ app.js を読み込み、ボタンを自動で押して「トップ → 14問 → 結果」を通す。
+    #minor を付けて開くと「20歳未満」を選んだときの動作を確認する。
+    結果は画面下の report 欄に出る。
+  -->
+  <main id="app"></main>
+  <div id="toast" class="toast"></div>
+  <pre id="report" style="white-space:pre-wrap;padding:16px;color:#f6f1e7">running...</pre>
+
+  <script>
+    var errors = [];
+    window.onerror = function (msg, src, line) { errors.push(msg + ' (' + src + ':' + line + ')'); };
+    try { sessionStorage.clear(); } catch (e) {}
+  </script>
+  <script src="../js/config.js"></script>
+  <script>
+    // フィードバック導線の表示を確かめるため、テスト用のダミー設定を入れる
+    OSAKE_CONFIG.FEEDBACK_FORM_URL = 'https://docs.google.com/forms/d/e/TEST/viewform';
+    OSAKE_CONFIG.FEEDBACK_ENTRY_IDS.type = 'entry.111';
+    OSAKE_CONFIG.FEEDBACK_ENTRY_IDS.axis1 = '222';
+    OSAKE_CONFIG.FEEDBACK_ENTRY_IDS.answers = 'entry.333';
+  </script>
+  <script src="../js/data.js"></script>
+  <script src="../js/logic.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    (function () {
+      var out = [];
+      var fails = 0;
+      function check(c, m) { out.push((c ? 'OK   ' : 'FAIL ') + m); if (!c) fails++; }
+      function $(s) { return document.querySelector(s); }
+      function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+      function click(sel) { var el = $(sel); if (!el) throw new Error('not found: ' + sel); el.click(); }
+
+      async function minorFlow() {
+        check(!!$('[data-act="age-no"]'), 'トップに「20歳未満です」ボタン');
+        click('[data-act="age-no"]');
+        await wait(50);
+        check(!$('[data-act="age-yes"]') && !$('[data-act="start"]'), '20歳未満を選ぶと開始ボタンが消える');
+        check(/20歳以上の方向け/.test($('#app').textContent), '20歳未満向けのメッセージ表示');
+      }
+
+      async function mainFlow() {
+        check(document.documentElement.getAttribute('data-app-ready') === '1', 'app.js 初期化完了');
+        check(!!$('[data-act="age-yes"]'), 'トップに年齢確認ボタン');
+        click('[data-act="age-yes"]');
+        await wait(50);
+        check(/Q1/.test($('.q-no').textContent) && document.querySelectorAll('.options li').length === 4, 'Q1 表示（選択肢4つ）');
+        check($('.q-text').textContent === OSAKE_DATA.questions[0].text, 'Q1 の文面がデータどおり');
+        // 目標: BLFA・強め
+        var plan = '11010010011202'.split('').map(Number);
+        for (var i = 0; i < plan.length; i++) {
+          if (i === 3) {
+            // 戻るボタンの確認: Q4 で戻る → Q3 に戻り、前の選択が残っている
+            click('[data-act="back"]');
+            await wait(50);
+            check(/Q3/.test($('.q-no').textContent), '戻るで Q3 に戻る');
+            check($('.option.is-selected') && $('.option.is-selected').getAttribute('data-i') === String(plan[2]), '戻ったとき前の選択が強調される');
+            click('.option[data-i="' + plan[2] + '"]');
+            await wait(300);
+          }
+          var labels = Array.prototype.map.call(document.querySelectorAll('.option-label'), function (e) { return e.textContent; });
+          var expected = OSAKE_DATA.questions[i].options.map(function (o) { return o.label; });
+          if (labels.join('|') !== expected.join('|')) check(false, 'Q' + (i + 1) + ' 選択肢の順序がデータと違う');
+          var pv = $('.progress').getAttribute('aria-valuenow');
+          if (pv !== String(i + 1)) check(false, 'Q' + (i + 1) + ' 進捗表示がおかしい: ' + pv);
+          click('.option[data-i="' + plan[i] + '"]');
+          await wait(300);
+        }
+        check(!!$('.screen-result'), '結果画面に遷移');
+        check($('.type-code').getAttribute('aria-label') === 'タイプコード BLFA', 'タイプコード BLFA');
+        check($('.type-name').textContent === '柑橘の冒険家', '二つ名');
+        check($('.type-catch').textContent === OSAKE_DATA.types.BLFA.catch, 'キャッチコピー');
+        check(/しっかりめでも大丈夫です。」$/.test($('#phrase-text').textContent), '一言に強めの語尾');
+        check(document.querySelectorAll('.axis').length === 4, '寄り度バー4本');
+        check(/強めのあなたに/.test($('.rec-featured').textContent) && /クラフトジンのロック/.test($('.rec-featured').textContent), '強め用おすすめが先頭');
+        check(/BLFC/.test($('.compat-grid').textContent) && /SMTC/.test($('.compat-grid').textContent), '相性タイプ BLFC / SMTC');
+        var fb = $('.feedback a');
+        check(!!fb, 'フィードバック導線（URL設定時）');
+        if (fb) {
+          var href = fb.getAttribute('href');
+          out.push('     feedback href: ' + decodeURIComponent(href));
+          check(/usp=pp_url/.test(href) && /entry\.111=BLFA/.test(href) && /entry\.222=/.test(href) && /entry\.333=Q1%3A2/.test(href), '事前入力URLに type / axis1 / answers');
+        }
+        var x = $('.btn-x').getAttribute('href');
+        out.push('     X intent: ' + decodeURIComponent(x));
+        check(/x\.com\/intent\/tweet/.test(x) && decodeURIComponent(x).indexOf('私のお酒タイプは『柑橘の冒険家』(BLFA)でした #おさけ診断') >= 0, 'Xシェア文');
+        out.push('     location.search: ' + location.search);
+        check(/t=BLFA/.test(location.search) && /s=2/.test(location.search) && /a=11010010011202/.test(location.search), '結果URL（?t=BLFA&s=2&a=...）');
+        check(!!$('[data-act="retry"]'), '「もう一度診断する」ボタン');
+
+        // URL から再現できるか（route をもう一度呼ぶ）
+        $('#app').innerHTML = '';
+        OsakeApp.route();
+        await wait(50);
+        check($('.type-name') && $('.type-name').textContent === '柑橘の冒険家', 'URLから結果を再現');
+
+        click('.retry-wrap [data-act="retry"]');
+        await wait(50);
+        check(/Q1/.test($('.q-no').textContent) && !$('.option.is-selected'), 'もう一度診断するで Q1 から（回答クリア）');
+      }
+
+      (async function () {
+        try {
+          if (location.hash === '#minor') await minorFlow();
+          else await mainFlow();
+        } catch (e) {
+          check(false, 'EXCEPTION ' + e.message);
+        }
+        check(errors.length === 0, 'JSエラーなし' + (errors.length ? ': ' + errors.join(' / ') : ''));
+        out.push(fails === 0 ? 'RESULT: ALL PASS' : 'RESULT: ' + fails + ' FAIL');
+        document.getElementById('report').textContent = out.join('\n');
+        document.title = fails === 0 ? 'PASS' : 'FAIL';
+      })();
+    })();
+  </script>
+</body>
+</html>

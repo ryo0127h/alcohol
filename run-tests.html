@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>判定ロジックのテスト</title>
+  <style>
+    body { margin: 0; padding: 16px; background: #141325; color: #f6f1e7; font-family: Consolas, 'Courier New', monospace; }
+    pre { white-space: pre-wrap; font-size: 13px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <pre id="out">実行中…</pre>
+  <script>
+    window.onerror = function (msg, src, line) {
+      document.getElementById('out').textContent += '\nJS ERROR: ' + msg + ' (' + src + ':' + line + ')';
+    };
+  </script>
+  <script src="../js/data.js"></script>
+  <script src="../js/logic.js"></script>
+  <script src="logic.test.js"></script>
+</body>
+</html>
